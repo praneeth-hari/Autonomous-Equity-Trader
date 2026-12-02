@@ -167,6 +167,17 @@ if ($DailyTask) {
     $DailySettings.WakeToRun = $true
     Set-ScheduledTask -TaskPath '\AI-Stock-Trader' -TaskName 'AI-Stock-Trader-Daily' -Settings $DailySettings | Out-Null
     Write-Host "  [OK] AI-Stock-Trader-Daily: runs on battery, catches up missed starts, wakes the PC" -ForegroundColor Green
+
+    # Run in the background whether or not you are logged in (S4U: no password is stored). A visible console
+    # window could be closed by accident, and an interactive task does not run until someone logs in after a
+    # reboot. On 2026-12-01 a late run was killed 2 seconds in this way. Changing the logon type needs admin.
+    try {
+        $Principal = New-ScheduledTaskPrincipal -UserId "$env:USERDOMAIN\$env:USERNAME" -LogonType S4U -RunLevel Limited
+        Set-ScheduledTask -TaskPath '\AI-Stock-Trader' -TaskName 'AI-Stock-Trader-Daily' -Principal $Principal -ErrorAction Stop | Out-Null
+        Write-Host "  [OK] AI-Stock-Trader-Daily: runs in the background, logged in or not" -ForegroundColor Green
+    } catch {
+        Write-Host "  [WARN] Could not switch AI-Stock-Trader-Daily to background mode (run this script as Administrator): $($_.Exception.Message)" -ForegroundColor Yellow
+    }
 }
 
 Write-Host ""
