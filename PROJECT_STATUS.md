@@ -1,7 +1,7 @@
 # Project Status
 
 Persistent project memory. Read this first when returning to the project, then `docs/ENGINEERING_ROADMAP.md`.
-**Last updated:** 2026-11-26.
+**Last updated:** 2026-12-02.
 
 ## Purpose
 Local paper-trading system for US stocks (simulated money, no broker) built to learn and to measure a frozen ML
@@ -38,7 +38,7 @@ Strong: leakage controls, safety-first risk engine, test isolation incl. product
 Weak: a few large modules, docs partly stale, no type checking.
 
 ## Roadmap progress
-Current phase: **Phase 5 done** (2026-11-28); next is Phase 6 (docs). Data-gate fixes are built but OFF until you turn them on.
+Current phase: **Phase 6 done (docs)**, uncommitted. T6.4 (forward-record page) deferred until 30+ trading days of runs. Data-gate fixes are built but OFF until you turn them on.
 Done: T1.2 CI green (run 45924755642), T1.4 history re-joined, T2.2 data-dependent tests skip on a fresh clone.
 Waiting on you: T1.1 rotate Telegram token, T1.3 healthchecks.io check.
 
@@ -49,6 +49,14 @@ Waiting on you: T1.1 rotate Telegram token, T1.3 healthchecks.io check.
 - Lint gate (`ruff`, 4 real-bug rule groups): passes in CI; wider run shows 14 real findings (audit §3.2).
 - Nightly 2026-11-26: pre-flight all OK, backup OK, holiday skip correct (exit 0).
 - GitHub CI: green on 2026-11-27 (run 45924755642), Python tests now run in CI.
+
+## Operations incidents
+- 2026-11-30: no run (PC shut down overnight). 2026-12-01: late run at 11:13 killed after 2 s (visible console window).
+  Windows logged 4 unexpected power-offs 28 Nov to 1 Dec (battery draining). No trades since 2026-11-27 (portfolio all cash).
+- 2026-12-02: nightly task switched to background mode (S4U: runs logged in or not, no window); proven with a temporary
+  background task. `setup_task_scheduler.ps1` updated to match (not yet committed).
+- Open risk: Windows commit limit nearly exhausted (0.1 to 1.4 GB free) because the page file is small (~4 GB) and dev-tool
+  helpers pile up; a run can fail with MemoryError. User to restart before runs and enlarge the page file.
 
 ## Important decisions
 - V1 frozen 2026-09-26; no tuning, no real money, no cloud.

@@ -14,5 +14,5 @@ paths = [
   '''tests/reporting/test_heartbeat\.py''',
   '''tests/ops/test_secret_scan\.py''',
   '''tests/database/test_postgres_migration\.py''',
-  '''docs/GITHUB_SETUP\.md''',
+  '''docs/history/GITHUB_SETUP\.md''',
 ]

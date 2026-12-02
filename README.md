@@ -7,7 +7,7 @@ An ML-driven, risk-first paper-trading platform that ranks US equities, enforces
 ![Python](https://img.shields.io/badge/python-3.11-blue)
 ![scikit-learn](https://img.shields.io/badge/ML-scikit--learn%20%7C%20XGBoost-orange)
 ![React](https://img.shields.io/badge/dashboard-React%20%2B%20FastAPI-61dafb)
-![Tests](https://img.shields.io/badge/tests-pytest-green)
+[![tests](https://github.com/praneeth-hari/Autonomous-Equity-Trader/actions/workflows/tests.yml/badge.svg)](https://github.com/praneeth-hari/Autonomous-Equity-Trader/actions/workflows/tests.yml)
 
 ## Goal
 
@@ -35,10 +35,10 @@ Every trading day the pipeline:
 - **Risk engine with veto power**: -8% stop-loss, +15% take-profit, signal exit below 0.45, max 3 positions, 15% cash reserve, minimum trade size.
 - **Market regime filter**: no new buys when SPY is below its 200-day moving average, plus crash circuit breakers (SPY -5% in 5 days or -10% in 20 days).
 - **Intelligence layers**: VADER news sentiment, earnings blackout windows, sector rotation ranking, and FRED macro indicators.
-- **Explainability and monitoring**: SHAP explanations per prediction and PSI-based model drift alarms that cut position size or pause buying.
+- **Explainability and monitoring**: SHAP explanations on demand (the stock page asks for one) and PSI-based model drift alarms that cut position size or pause buying.
 - **Human-in-the-loop promotion**: models are never auto-promoted; a person reviews the evaluation report and runs the promotion step.
 - **Hands-off operation**: Windows Task Scheduler jobs for the daily run, a morning health check, and a daily status digest, with missed-run detection.
-- **Data validation gate**: rejects impossible prices, volatility-aware spike detection, and NYSE-calendar-aware gap checks.
+- **Data validation gate**: rejects impossible prices and volatility-based price spikes (V1 has no volume check, so a real earnings gap can be rejected; see [docs/DATA_GATE_REVIEW.md](docs/DATA_GATE_REVIEW.md) and the two optional fixes), and warns about missing trading days using the real NYSE calendar.
 - **Storage**: SQLAlchemy repository layer with SQLite by default and PostgreSQL by changing one setting.
 
 ## Architecture
@@ -77,7 +77,7 @@ All defaults live in `config/settings.py` and can be overridden through `.env`.
 | Area | Tools |
 |---|---|
 | Language | Python 3.11 |
-| Data | pandas, numpy, yfinance, Alpha Vantage, pandas-market-calendars |
+| Data | pandas, numpy, yfinance, Alpha Vantage, exchange_calendars (NYSE), pandera |
 | ML | scikit-learn (HistGradientBoosting, Logistic Regression), XGBoost, SHAP, Optuna |
 | NLP / alerts | VaderSentiment, python-telegram-bot, Ollama (local LLM chatbot and sentiment) |
 | Storage | SQLAlchemy, SQLite / PostgreSQL |
@@ -103,9 +103,14 @@ Autonomous-Equity-Trader/
 │   ├── api/         # FastAPI layer for the dashboard (reads only; one POST asks the local chatbot)
 │   ├── services/    # UI-free data access, plus the Yahoo Finance market service
 │   ├── llm/         # Local Ollama client (chatbot and sentiment)
+│   ├── chatbot/     # Portfolio question answering on top of the local model
+│   ├── intelligence/# News sentiment, earnings, sector and macro layers
+│   ├── screening/   # Long-term fundamentals screener
+│   ├── ops/         # Pre-flight check, backups, secret scan, data audits
+│   ├── alerts/      # Telegram alerts, watchdog, dead man's switch heartbeat
 │   └── db/          # ORM models and repository layer
 ├── web/             # React dashboard (Vite + TypeScript + Tailwind)
-├── docs/            # Guides, project plan and technical documentation
+├── docs/            # Architecture, plan, audit and roadmap (docs/history holds older phase-by-phase guides)
 ├── tests/           # pytest suite
 ├── data/            # Raw snapshots, processed data, trained models (git-ignored)
 └── reports/         # Generated reports
@@ -209,11 +214,14 @@ Historical tuning has stopped. No configuration showed a durable edge over SPY. 
 
 - [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md): master plan and locked decisions
 - [docs/ENGINEERING_RULES.md](docs/ENGINEERING_RULES.md): always-on engineering rules
-- [docs/SIMPLE_GUIDE.md](docs/SIMPLE_GUIDE.md): plain-English walkthrough of each phase
-- [docs/CORE_DOCUMENTATION.md](docs/CORE_DOCUMENTATION.md): technical reference
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how the pieces fit together and what runs each night
+- [docs/ENGINEERING_AUDIT.md](docs/ENGINEERING_AUDIT.md) and [docs/ENGINEERING_ROADMAP.md](docs/ENGINEERING_ROADMAP.md): honest review of the project and the upgrade plan
+- [docs/DATA_GATE_REVIEW.md](docs/DATA_GATE_REVIEW.md): what the data check does to the stock universe
+- [PROJECT_STATUS.md](PROJECT_STATUS.md): current state, incidents and next steps
+- [docs/history/](docs/history/): the original phase-by-phase guides (written before the React app; kept for the record)
 - [V1_FREEZE_REPORT.md](V1_FREEZE_REPORT.md): frozen V1 configuration and benchmark results
 
-> **Setup:** See [docs/GITHUB_SETUP.md](docs/GITHUB_SETUP.md) for the Supabase and secrets walkthrough.
+> **Note:** trading on GitHub Actions is disabled in V1 (this PC's scheduled task is the only runner). The old Supabase and secrets walkthrough is kept in [docs/history/GITHUB_SETUP.md](docs/history/GITHUB_SETUP.md).
 
 ## Disclaimer
 

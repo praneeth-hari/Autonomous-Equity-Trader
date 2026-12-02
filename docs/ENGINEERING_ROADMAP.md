@@ -47,10 +47,10 @@ Status: ☐ pending · ◐ in progress · ☑ done (with evidence)
 
 | ID | Pri | Task | Files | Acceptance criteria | Verify by | Depends | Effort | Status |
 |---|---|---|---|---|---|---|---|---|
-| T6.1 | P2 | Correct README overclaims (SHAP on demand, spike rule) and add a CI badge once green | `README.md` | Every README feature maps to a code path | manual check against audit table | T1.2 | 20 min | ☐ |
-| T6.2 | P2 | Write a short current `docs/ARCHITECTURE.md`; move phase histories (`CORE_DOCUMENTATION`, `SIMPLE_GUIDE`, `GITHUB_SETUP`) to `docs/history/` with a note | docs | One current page explains components and the nightly flow | read-through | none | 1–2 h | ☐ |
-| T6.3 | P3 | Untrack `scratch/`; delete the 18 ignored `fix_test*.py` files (ask first: they are yours) | repo root | Clean root listing | `git ls-files` | approval | 10 min | ☐ |
-| T6.4 | P3 | Forward paper-trading record page: days run, trades, net return vs SPY, with the optimistic label | API + web or a report script | Shows only measured numbers | tests + real data | 30+ trading days of runs | 2 h | ☐ |
+| T6.1 | P2 | Correct README overclaims (SHAP on demand, spike rule) and add a CI badge once green | `README.md` | Every README feature maps to a code path | manual check against audit table | T1.2 | 20 min | ✅ |
+| T6.2 | P2 | Write a short current `docs/ARCHITECTURE.md`; move phase histories (`CORE_DOCUMENTATION`, `SIMPLE_GUIDE`, `GITHUB_SETUP`) to `docs/history/` with a note | docs | One current page explains components and the nightly flow | read-through | none | 1–2 h | ✅ |
+| T6.3 | P3 | Untrack `scratch/`; delete the 18 ignored `fix_test*.py` files (ask first: they are yours) | repo root | Clean root listing | `git ls-files` | approval | 10 min | ✅ (scratch/ untracked; fix_test files left, ask first) |
+| T6.4 | P3 | Forward paper-trading record page: days run, trades, net return vs SPY, with the optimistic label | API + web or a report script | Shows only measured numbers | tests + real data | 30+ trading days of runs | 2 h | ⏳ deferred (needs 30+ trading days of runs) |
 
 ## Found while doing Phase 3
 
