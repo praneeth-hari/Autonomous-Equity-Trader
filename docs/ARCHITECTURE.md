@@ -45,7 +45,7 @@ market data, approvals, kill switch, chat.
 - `src/backtest`: backtester (includes the SPY buy-and-hold known-answer test).
 - `src/ops`: backups, pre-flight, health checks. `src/alerts`: Telegram alerts.
 - `tests/`: pytest suite; tests run against a copy of the database and a guard blocks writes to the production one.
-- CI: `.github/workflows/tests.yml` (backend on Windows, secret scan, web).
+- CI: `.github/workflows/tests.yml` (backend on Windows, dependency audit, secret scan, web).
 
 ## Older documents
 
