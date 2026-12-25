@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import shutil
 import subprocess
 import sys
@@ -36,6 +37,17 @@ def test_gate_and_ci_run_lint_audit_and_gitleaks():
     for needle in ("ruff check", "pip_audit"):
         assert needle in gate and needle in ci
     assert "gitleaks" in gate and "gitleaks/gitleaks-action" in ci
+
+
+def test_a_failing_dependency_audit_cannot_stop_the_python_tests_in_ci():
+    ci = (ROOT / ".github" / "workflows" / "tests.yml").read_text(encoding="utf-8")
+    jobs = re.split(r"(?m)^  (?=[\w-]+:$)", ci.split("\njobs:\n", 1)[1])
+    tests = [j for j in jobs if "-m pytest" in j]
+    audits = [j for j in jobs if "-m pip_audit" in j]
+    assert len(tests) == 1 and len(audits) == 1
+    assert tests != audits, "the audit must be its own job, or one advisory skips every Python test"
+    assert "needs:" not in tests[0]
+    assert "continue-on-error" not in audits[0], "a real advisory must still show as a failure"
 
 
 def test_gitleaks_config_extends_the_default_rules_and_only_allows_known_fake_files():
